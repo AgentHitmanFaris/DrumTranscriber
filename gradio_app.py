@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 from DrumTranscriber import DrumTranscriber
 from utils.config import SETTINGS
+from utils.midi_utils import generate_midi
 
 # Initialize transcriber globally
 transcriber = None
@@ -397,8 +398,10 @@ def run_pipeline(url, file_upload, start_time, progress=gr.Progress()):
     csv_path = "predictions.csv"
     preds.to_csv(csv_path, index=False)
     
+    midi_path = generate_midi(preds, output_path="transcription.mid")
+
     progress(1.0, desc="Done!")
-    return player_html, csv_path, None, "Done!"
+    return player_html, csv_path, midi_path, None, "Done!"
 
 
 # Gradio UI
@@ -414,6 +417,7 @@ with gr.Blocks(title="Drum Transcriber") as demo:
             btn = gr.Button("🎵 Transcribe", variant="primary")
             status = gr.Textbox(label="Status", interactive=False)
             csv_out = gr.File(label="Download Predictions CSV")
+            midi_out = gr.File(label="Download Transcribed MIDI")
         
     with gr.Row():
         player_out = gr.HTML(label="Drum Roll Player")
@@ -423,7 +427,7 @@ with gr.Blocks(title="Drum Transcriber") as demo:
 
     btn.click(fn=run_pipeline, 
               inputs=[url_input, file_input, start_time], 
-              outputs=[player_out, csv_out, error_out, status])
+              outputs=[player_out, csv_out, midi_out, error_out, status])
 
 if __name__ == "__main__":
     demo.launch(share=True)
