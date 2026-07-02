@@ -15,8 +15,9 @@ import matplotlib.pyplot as plt
 import librosa
 import librosa.display
 
+from utils.midi_utils import generate_midi
 
-@st.experimental_memo
+@st.cache_data
 def get_predictions(input, start_from=0):
     yt = YouTube(input)
 
@@ -39,7 +40,7 @@ def get_predictions(input, start_from=0):
     return preds, samples, sr
 
 
-@st.experimental_singleton
+@st.cache_resource
 def initialise_transcriber():
     transcriber = DrumTranscriber()
 
@@ -110,5 +111,15 @@ if input and start_from is not None:
         "text/csv",
         key='download-csv'
     )
+
+    midi_path = generate_midi(preds, output_path="transcription.mid")
+    with open(midi_path, "rb") as f:
+        st.download_button(
+            label="Download Transcribed MIDI",
+            data=f,
+            file_name="transcription.mid",
+            mime="audio/midi",
+            key='download-midi'
+        )
 
     st.write(preds, use_container_width=True)
